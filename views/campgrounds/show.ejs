@@ -1,0 +1,137 @@
+<% layout("layouts/boilerplate") %>
+
+
+
+    <div class="card container" style="width: 39rem;">
+        <div id="map" style="width: 800px; height: 600px;"></div>
+        <div id="carouselExampleControls" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <% campground.image.forEach((img, i)=> { %>
+                    <div class="carousel-item <%= i === 0 ? " active" : "" %>">
+                        <img class="d-block w-100" src="<%= img.url %>" alt="Slide <%= i + 1 %>">
+                    </div>
+                    <% }) %>
+            </div>
+
+            <!-- Previous button -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls"
+                data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+
+            <!-- Next button -->
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls"
+                data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">
+                <%= campground.title %>
+            </h5>
+            <p>By
+            <h5>
+                <%= campground.author.username %>
+            </h5>
+            </p>
+            <p class="card-text">
+                <%= campground.description %>
+            </p>
+        </div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <%= campground.location %>
+            </li>
+            <li class="list-group-item">$ <%= campground.price %>
+            </li>
+
+        </ul>
+        <% if (currentUser && campground.author.equals(currentUser._id)) { %>
+            <div class="card-body">
+                <a href="/campgrounds/edit/<%= campground._id %>" class="card-link btn btn-warning">Edit</a>
+                <form method="POST" action="/campgrounds/<%= campground._id %>?_method=DELETE" class="d-inline">
+                    <button class="card-link btn btn-danger">Delete</button>
+                </form>
+
+                <a href="/campgrounds" class="card-link btn btn-primary">All Campgrounds</a>
+            </div>
+            <% } %>
+
+    </div>
+    <div class="row">
+        <% if (currentUser) { %>
+            <div class="col-md-6">
+                <form action="/campgrounds/<%= campground._id %>/reviews" method="POST">
+
+                    <label for="body" class="form-label">Review</label>
+                    <textarea name="review[body]" id="body" class="form-control"></textarea>
+
+                    <label for="rating" class="form-label">Rating</label>
+                    <input type="range" name="review[rating]" id="rating" class="form-range" min="0" max="5">
+
+                    <button class="btn btn-success mt-2">Submit</button>
+
+                </form>
+            </div>
+            <% } %>
+
+
+                <div class="col-md-6">
+
+                    <% for(let review of campground.reviews) { %>
+
+                        <div class="card mb-3 shadow-sm">
+                            <div class="card-body">
+
+                                <h5 class="card-title">Review by <%= review.author.username %>
+                                </h5>
+
+                                <p class="card-text">
+                                    <%= review.body %>
+                                </p>
+
+                                <p class="card-text">
+                                    <strong>Rating:</strong>
+                                    <span class="badge bg-success">
+                                        <%= review.rating %> / 5
+                                    </span>
+                                </p>
+                                <% if (review.author.equals(currentUser) || campground.author.equals(currentUser)) { %>
+                                    <form
+                                        action="/campgrounds/<%= campground._id %>/reviews/<%= review._id %>?_method=DELETE"
+                                        method="POST">
+                                        <button class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                    <% } %>
+
+
+                            </div>
+                        </div>
+
+                        <% } %>
+
+                </div>
+
+    </div>
+    <br><br>
+
+    <script>
+        mapboxgl.accessToken = '<%- process.env.MAPBOX_TOKEN %>';
+
+        // eslint-disable-next-line
+        const coordinates = <%- JSON.stringify(campground.geometry.coordinates) %>;
+
+        const map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/standard',
+            projection: 'globe',
+            zoom: 9,
+            center: coordinates
+        });
+
+        new mapboxgl.Marker()
+            .setLngLat(coordinates)
+            .addTo(map);
+    </script>

@@ -1,0 +1,17 @@
+<% layout("layouts/boilerplate") %>
+
+<h1>All the Campgrounds</h1>
+
+<div>
+    <a href="/campgrounds/create">Create Campground</a>
+</div>
+
+<ul>
+<% for(let campground of campgrounds){ %>
+   <li>
+      <a href="/campgrounds/show/<%= campground._id %>">
+         <%= campground.title %>
+      </a>
+   </li>
+<% } %>
+</ul>
